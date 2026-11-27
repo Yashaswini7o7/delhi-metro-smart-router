@@ -1,0 +1,27 @@
+server:
+  port: ${PORT:8080}               # hosting platforms (e.g. Render) pass PORT
+
+metro:
+  dwell-minutes: 0.5                # stop time at each station
+  interchange-penalty-minutes: 5    # walking between platforms + waiting for the next train
+  crowd-weight: 1.5                 # LEAST_CROWDED: how much a fully crowded station inflates travel cost
+
+crowd:
+  # Python forecasting service. Leave empty to use the built-in heuristic.
+  service-url: ${CROWD_SERVICE_URL:}
+
+llm:
+  # Any OpenAI-compatible endpoint works, e.g.
+  #   OpenAI: https://api.openai.com/v1                       model: gpt-4o-mini
+  #   Groq:   https://api.groq.com/openai/v1                  model: llama-3.1-8b-instant
+  #   Gemini: https://generativelanguage.googleapis.com/v1beta/openai   model: gemini-2.0-flash
+  # Without a key, /ask falls back to the rule-based parser.
+  base-url: ${LLM_BASE_URL:https://api.openai.com/v1}
+  api-key: ${LLM_API_KEY:}
+  model: ${LLM_MODEL:gpt-4o-mini}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info

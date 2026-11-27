@@ -1,0 +1,22 @@
+# Java
+metro-router/target/
+*.class
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# The trained model (crowd-forecaster/artifacts/model.joblib) IS committed so the
+# cloud deploy doesn't have to retrain it. Retrain locally with: python -m crowd.train
+
+# Secrets
+.env
+
+# IDE
+.idea/
+.vscode/
+*.iml
+.DS_Store

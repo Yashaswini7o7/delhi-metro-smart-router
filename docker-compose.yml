@@ -1,0 +1,18 @@
+services:
+  crowd:
+    build: ./crowd-forecaster
+    ports:
+      - "8000:8000"
+
+  router:
+    build: ./metro-router
+    ports:
+      - "8080:8080"
+    environment:
+      CROWD_SERVICE_URL: http://crowd:8000
+      # Optional - enables the LLM parser for /ask. Put these in a .env file (never commit it).
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_BASE_URL: ${LLM_BASE_URL:-https://api.openai.com/v1}
+      LLM_MODEL: ${LLM_MODEL:-gpt-4o-mini}
+    depends_on:
+      - crowd

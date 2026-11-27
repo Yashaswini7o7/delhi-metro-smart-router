@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Delhi Metro route planner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #f5f6f4;
+    --panel: #ffffff;
+    --ink: #23282f;
+    --slate: #5e6874;
+    --rule: #dde1e4;
+    --action: #2e5e6e;
+    --action-hover: #244b58;
+    --focus: #7aa7b8;
+    --low: #3d7f57;
+    --moderate: #9a7419;
+    --high: #a8463e;
+    --line-yellow: #d3a42a;
+    --line-blue: #3f6aa8;
+    --line-violet: #75599f;
+    --line-pink: #c46c8f;
+    --line-magenta: #97477a;
+    --line-red: #b9473f;
+    --line-airport: #c9773c;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font-family: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-size: 16px;
+    line-height: 1.5;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 40px 24px 56px; }
+
+  header h1 { font-size: 1.75rem; font-weight: 600; margin: 0 0 6px; letter-spacing: -0.01em; }
+  header p { margin: 0; color: var(--slate); max-width: 62ch; }
+
+  .layout { display: grid; grid-template-columns: 360px 1fr; gap: 32px; margin-top: 32px; align-items: start; }
+  @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+  .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 10px; padding: 24px; }
+  .panel + .panel { margin-top: 16px; }
+  .panel h2 { font-size: 1.05rem; font-weight: 600; margin: 0 0 16px; }
+
+  label { display: block; font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; }
+  .field { margin-bottom: 16px; }
+  input, textarea {
+    width: 100%; font: inherit; color: var(--ink);
+    padding: 10px 12px; border: 1px solid #c9cfd4; border-radius: 6px; background: #fff;
+  }
+  textarea { resize: vertical; min-height: 76px; }
+  input:focus-visible, textarea:focus-visible, button:focus-visible, summary:focus-visible {
+    outline: 3px solid var(--focus); outline-offset: 2px;
+  }
+  .hint { font-size: 0.85rem; color: var(--slate); margin-top: 6px; }
+
+  .swap-row { display: flex; justify-content: flex-end; margin: -8px 0 8px; }
+  .link-btn { background: none; border: 0; padding: 2px 0; color: var(--action); font: inherit; font-size: 0.9rem; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+
+  fieldset { border: 0; padding: 0; margin: 0 0 16px; }
+  legend { font-size: 0.9rem; font-weight: 500; margin-bottom: 6px; padding: 0; }
+  .modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .modes input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+  .modes label {
+    margin: 0; padding: 8px 10px; border: 1px solid #c9cfd4; border-radius: 6px;
+    font-weight: 400; font-size: 0.9rem; cursor: pointer; text-align: center; background: #fff;
+  }
+  .modes input:checked + label { border-color: var(--action); background: #e9f0f2; color: var(--action-hover); font-weight: 500; }
+  .modes input:focus-visible + label { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+  .btn {
+    display: inline-block; font: inherit; font-weight: 500; cursor: pointer;
+    background: var(--action); color: #fff; border: 0; border-radius: 6px; padding: 10px 18px;
+  }
+  .btn:hover { background: var(--action-hover); }
+  .btn:disabled { opacity: 0.6; cursor: wait; }
+  .btn.secondary { background: #fff; color: var(--action); border: 1px solid var(--action); }
+  .btn.secondary:hover { background: #e9f0f2; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+  /* ---------- results ---------- */
+  .empty { color: var(--slate); padding: 48px 8px; text-align: center; }
+  .notice { border-left: 3px solid var(--moderate); background: #fbf6ea; padding: 12px 14px; border-radius: 4px; margin-bottom: 16px; }
+  .notice.error { border-left-color: var(--high); background: #fbefed; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .chip { font: inherit; font-size: 0.85rem; padding: 4px 10px; border-radius: 999px; border: 1px solid #c9cfd4; background: #fff; cursor: pointer; }
+  .chip:hover { border-color: var(--action); }
+
+  .trip-title { font-size: 1.35rem; font-weight: 600; margin: 0 0 4px; }
+  .understood { color: var(--slate); font-size: 0.9rem; margin: 0 0 16px; }
+  .stats { display: flex; flex-wrap: wrap; gap: 28px; margin: 18px 0 8px; }
+  .stat .v { font-size: 1.6rem; font-weight: 600; line-height: 1.2; }
+  .stat .k { font-size: 0.85rem; color: var(--slate); }
+  .crowd { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+  .crowd::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+  .crowd.LOW { color: var(--low); } .crowd.MODERATE { color: var(--moderate); } .crowd.HIGH { color: var(--high); }
+  .fine { font-size: 0.85rem; color: var(--slate); margin: 4px 0 0; }
+
+  /* the strip map */
+  .strip { list-style: none; margin: 24px 0 0; padding: 0; }
+  .stop { position: relative; padding: 0 0 22px 40px; min-height: 30px; }
+  .stop::before { /* track segment below this stop */
+    content: ""; position: absolute; left: 11px; top: 14px; bottom: -6px; width: 6px; border-radius: 3px;
+    background: var(--seg, transparent);
+  }
+  .stop:last-child::before { display: none; }
+  .dot {
+    position: absolute; left: 4px; top: 4px; width: 20px; height: 20px; border-radius: 50%;
+    background: #fff; border: 5px solid var(--dot, var(--ink)); z-index: 1;
+  }
+  .stop.change .dot { border-width: 3px; border-color: var(--ink); width: 22px; height: 22px; left: 3px; top: 3px; }
+  .stop .name { font-weight: 600; }
+  .stop .meta { color: var(--slate); font-size: 0.9rem; }
+  .line-tag { display: inline-block; font-size: 0.8rem; font-weight: 500; padding: 1px 8px; border-radius: 4px; color: #fff; background: var(--dot); margin-right: 6px; }
+  details.between { margin-top: 4px; font-size: 0.9rem; color: var(--slate); }
+  details.between summary { cursor: pointer; width: fit-content; }
+  details.between ol { margin: 6px 0 0; padding-left: 18px; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.95rem; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--rule); }
+  th { font-weight: 500; color: var(--slate); font-size: 0.85rem; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  tr.best td { font-weight: 600; }
+
+  footer { margin-top: 40px; color: var(--slate); font-size: 0.85rem; max-width: 70ch; }
+  footer a { color: var(--action); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (prefers-reduced-motion: no-preference) {
+    .strip .stop { animation: draw 0.35s ease-out both; animation-delay: calc(var(--i) * 45ms); }
+    @keyframes draw { from { opacity: 0; transform: translateY(-4px); } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Delhi Metro route planner</h1>
+    <p>Find the fastest, shortest, least crowded or fewest-change route between two stations, with the fare and a crowd forecast for your travel time.</p>
+  </header>
+
+  <div class="layout">
+    <div>
+      <form class="panel" id="route-form" novalidate>
+        <h2>Plan a trip</h2>
+        <div class="field">
+          <label for="from">From</label>
+          <input id="from" name="from" list="stations" autocomplete="off" placeholder="e.g. Hauz Khas" required>
+        </div>
+        <div class="swap-row"><button type="button" class="link-btn" id="swap">Swap stations</button></div>
+        <div class="field">
+          <label for="to">To</label>
+          <input id="to" name="to" list="stations" autocomplete="off" placeholder="e.g. Rajiv Chowk" required>
+          <datalist id="stations"></datalist>
+        </div>
+        <fieldset>
+          <legend>Route preference</legend>
+          <div class="modes">
+            <input type="radio" name="mode" id="m-fast" value="FASTEST" checked><label for="m-fast">Fastest</label>
+            <input type="radio" name="mode" id="m-crowd" value="LEAST_CROWDED"><label for="m-crowd">Least crowded</label>
+            <input type="radio" name="mode" id="m-change" value="FEWEST_INTERCHANGES"><label for="m-change">Fewest changes</label>
+            <input type="radio" name="mode" id="m-short" value="SHORTEST"><label for="m-short">Shortest</label>
+          </div>
+        </fieldset>
+        <div class="field">
+          <label for="when">Travel time</label>
+          <input id="when" name="when" type="datetime-local">
+          <div class="hint">Leave empty to travel now. Crowd forecasts cover the next 7 days.</div>
+        </div>
+        <div class="actions">
+          <button class="btn" type="submit" id="go">Find route</button>
+          <button class="btn secondary" type="button" id="compare">Compare all options</button>
+        </div>
+      </form>
+
+      <form class="panel" id="ask-form" novalidate>
+        <h2>Or describe your trip</h2>
+        <div class="field">
+          <label for="query" class="sr">Trip description</label>
+          <textarea id="query" maxlength="500" placeholder="I'm at Hauz Khas and need to reach the airport by 9, avoiding crowds"></textarea>
+        </div>
+        <button class="btn" type="submit" id="ask">Plan this trip</button>
+      </form>
+    </div>
+
+    <section class="panel" id="result" aria-live="polite">
+      <div class="empty" id="empty">Choose two stations, or describe your trip, to see the route here.</div>
+    </section>
+  </div>
+
+  <footer>
+    Covers 134 stations on 7 lines. Distances are approximate and crowd forecasts come from a model trained on simulated ridership, so treat them as a demo.
+    Fares follow the DMRC distance slabs revised in August 2025. The free server sleeps when idle, so the first request can take up to a minute.
+    <!-- Replace this link with your own GitHub repository URL -->
+    <a href="https://github.com/" id="repo-link">Source code</a>
+  </footer>
+</div>
+
+<script>
+const API = "/api/v1";
+const LINE_COLORS = {
+  "Yellow Line": "var(--line-yellow)", "Blue Line": "var(--line-blue)", "Violet Line": "var(--line-violet)",
+  "Pink Line": "var(--line-pink)", "Magenta Line": "var(--line-magenta)", "Red Line": "var(--line-red)",
+  "Airport Express Line": "var(--line-airport)"
+};
+const MODE_NAMES = { FASTEST: "Fastest", LEAST_CROWDED: "Least crowded", FEWEST_INTERCHANGES: "Fewest changes", SHORTEST: "Shortest" };
+const $ = (id) => document.getElementById(id);
+const result = $("result");
+
+function esc(s) {
+  return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+async function call(path, options) {
+  const slow = setTimeout(() => showNotice("Waking the server up. On the free plan this can take up to a minute."), 2500);
+  try {
+    const res = await fetch(API + path, options);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) throw Object.assign(new Error(body.message || "Request failed (" + res.status + ")"), { body });
+    return body;
+  } finally {
+    clearTimeout(slow);
+  }
+}
+
+function busy(on) {
+  ["go", "compare", "ask"].forEach(id => { $(id).disabled = on; });
+}
+
+function showNotice(text) {
+  if (!result.querySelector(".stop")) result.innerHTML = `<div class="notice">${esc(text)}</div>`;
+}
+
+function showError(err, field) {
+  const sugg = err.body?.suggestions || [];
+  result.innerHTML = `<div class="notice error">${esc(err.message)}.
+    ${sugg.length ? `Did you mean one of these?<div class="chips">${sugg.map(s =>
+      `<button type="button" class="chip" data-fill="${esc(s)}" data-field="${esc(field || "")}">${esc(s)}</button>`).join("")}</div>` : ""}
+  </div>`;
+  result.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => {
+    const target = b.dataset.field || guessField(err.message);
+    if (target) { $(target).value = b.dataset.fill; $("route-form").requestSubmit(); }
+  }));
+}
+
+function guessField(msg) {
+  const q = (msg.match(/'(.+)'/) || [])[1];
+  if (!q) return "from";
+  return $("to").value.trim().toLowerCase() === q.toLowerCase() ? "to" : "from";
+}
+
+function whenParam() {
+  const v = $("when").value;
+  return v ? "&at=" + encodeURIComponent(v.length === 16 ? v + ":00" : v) : "";
+}
+
+function stripMap(route) {
+  const items = [];
+  route.legs.forEach((leg, i) => {
+    const color = LINE_COLORS[leg.line] || "var(--ink)";
+    const between = leg.stations.slice(1, -1);
+    const isChange = i > 0;
+    items.push(`<li class="stop${isChange ? " change" : ""}" style="--i:${items.length};--seg:${color};--dot:${color}">
+      <span class="dot"></span>
+      <div class="name">${esc(leg.from)}</div>
+      <div class="meta">${isChange ? "Change here, about 5 min. " : ""}<span class="line-tag" style="--dot:${color}">${esc(leg.line)}</span>${leg.stops} stop${leg.stops === 1 ? "" : "s"}, about ${Math.round(leg.minutes)} min</div>
+      ${between.length ? `<details class="between"><summary>${between.length} station${between.length === 1 ? "" : "s"} in between</summary><ol>${between.map(s => `<li>${esc(s)}</li>`).join("")}</ol></details>` : ""}
+    </li>`);
+  });
+  const lastColor = LINE_COLORS[route.legs[route.legs.length - 1].line];
+  items.push(`<li class="stop" style="--i:${items.length};--dot:${lastColor}"><span class="dot"></span><div class="name">${esc(route.to)}</div><div class="meta">Arrive</div></li>`);
+  return `<ol class="strip">${items.join("")}</ol>`;
+}
+
+function crowdSourceText(src) {
+  if (!src) return "";
+  if (src.startsWith("ml-forecast")) return "Crowd level from the forecasting model.";
+  if (src.includes("unavailable")) return "The forecasting service didn't respond, so crowd level is a simple time-of-day estimate.";
+  return "Crowd level is a simple time-of-day estimate.";
+}
+
+function renderRoute(route, understood) {
+  const crowd = route.crowdLabel
+    ? `<div class="stat"><div class="v"><span class="crowd ${route.crowdLabel}">${route.crowdLabel.charAt(0) + route.crowdLabel.slice(1).toLowerCase()}</span></div><div class="k">Expected crowding</div></div>` : "";
+  result.innerHTML = `
+    <h2 class="trip-title">${esc(route.from)} to ${esc(route.to)}</h2>
+    ${understood ? `<p class="understood">Understood as ${esc(MODE_NAMES[understood.mode] || understood.mode).toLowerCase()} route, travelling ${esc(new Date(understood.travelTime).toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" }))}${understood.parsedBy === "llm" ? ", read by the language model" : ""}.</p>`
+      : `<p class="understood">${esc(MODE_NAMES[route.mode])} route</p>`}
+    <div class="stats">
+      <div class="stat"><div class="v">${Math.round(route.estimatedMinutes)} min</div><div class="k">Travel time</div></div>
+      <div class="stat"><div class="v">₹${route.fareInr}</div><div class="k">Fare, ${esc(route.fareSlab)}</div></div>
+      <div class="stat"><div class="v">${route.interchanges}</div><div class="k">${route.interchanges === 1 ? "Change" : "Changes"}</div></div>
+      ${crowd}
+    </div>
+    ${(route.fareNotes || []).map(n => `<p class="fine">${esc(n)}.</p>`).join("")}
+    ${route.crowdSource ? `<p class="fine">${crowdSourceText(route.crowdSource)}</p>` : ""}
+    ${stripMap(route)}
+  `;
+}
+
+function renderCompare(all) {
+  const rows = Object.entries(all);
+  const times = rows.map(([, r]) => r.estimatedMinutes);
+  const fastest = Math.min(...times);
+  const allSame = times.every(t => t === fastest);
+  result.innerHTML = `
+    <h2 class="trip-title">${esc(rows[0][1].from)} to ${esc(rows[0][1].to)}</h2>
+    <p class="understood">Every route preference side by side. Select one to see its route.</p>
+    <table>
+      <thead><tr><th>Preference</th><th class="num">Time</th><th class="num">Distance</th><th class="num">Changes</th><th>Crowding</th></tr></thead>
+      <tbody>${rows.map(([mode, r]) => `
+        <tr class="${!allSame && r.estimatedMinutes === fastest ? "best" : ""}">
+          <td><button type="button" class="link-btn" data-mode="${mode}">${esc(MODE_NAMES[mode])}</button></td>
+          <td class="num">${Math.round(r.estimatedMinutes)} min</td>
+          <td class="num">${r.distanceKm.toFixed(1)} km</td>
+          <td class="num">${r.interchanges}</td>
+          <td>${r.crowdLabel ? `<span class="crowd ${r.crowdLabel}">${r.crowdLabel.charAt(0) + r.crowdLabel.slice(1).toLowerCase()}</span>` : ""}</td>
+        </tr>`).join("")}
+      </tbody>
+    </table>
+    <p class="fine">Fare is the same for every option (₹${rows[0][1].fareInr}): DMRC charges by the shortest distance between the two stations.</p>`;
+  result.querySelectorAll("[data-mode]").forEach(b => b.addEventListener("click", () => {
+    document.querySelector(`input[name=mode][value=${b.dataset.mode}]`).checked = true;
+    $("route-form").requestSubmit();
+  }));
+}
+
+function readStations() {
+  const from = $("from").value.trim(), to = $("to").value.trim();
+  if (!from || !to) { result.innerHTML = `<div class="notice error">Enter both a starting station and a destination.</div>`; return null; }
+  return { from, to };
+}
+
+$("route-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const s = readStations(); if (!s) return;
+  const mode = document.querySelector("input[name=mode]:checked").value;
+  busy(true);
+  try {
+    renderRoute(await call(`/route?from=${encodeURIComponent(s.from)}&to=${encodeURIComponent(s.to)}&mode=${mode}${whenParam()}`));
+  } catch (err) { showError(err); } finally { busy(false); }
+});
+
+$("compare").addEventListener("click", async () => {
+  const s = readStations(); if (!s) return;
+  busy(true);
+  try {
+    renderCompare(await call(`/route/compare?from=${encodeURIComponent(s.from)}&to=${encodeURIComponent(s.to)}${whenParam()}`));
+  } catch (err) { showError(err); } finally { busy(false); }
+});
+
+$("ask-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const query = $("query").value.trim();
+  if (!query) { result.innerHTML = `<div class="notice error">Describe your trip first, for example: from Saket to Kashmere Gate.</div>`; return; }
+  busy(true);
+  try {
+    const res = await call("/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query }) });
+    $("from").value = res.understood.from; $("to").value = res.understood.to;
+    const radio = document.querySelector(`input[name=mode][value=${res.understood.mode}]`);
+    if (radio) radio.checked = true;
+    renderRoute(res.route, res.understood);
+  } catch (err) { showError(err, ""); } finally { busy(false); }
+});
+
+$("swap").addEventListener("click", () => { const f = $("from").value; $("from").value = $("to").value; $("to").value = f; });
+
+call("/stations").then(list => {
+  $("stations").innerHTML = list.map(s => `<option value="${esc(s.name)}">`).join("");
+  if (result.querySelector(".notice") && !result.querySelector(".stop")) result.innerHTML = `<div class="empty">Choose two stations, or describe your trip, to see the route here.</div>`;
+}).catch(() => showNotice("The station list didn't load. Check that the server is running, then refresh the page."));
+</script>
+</body>
+</html>
