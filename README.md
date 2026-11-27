@@ -2,6 +2,8 @@
 
 A routing API for the Delhi Metro that finds the **shortest, fastest, fewest-interchange or least-crowded** route between two stations, prices it using the real DMRC fare slabs, and understands plain-English trip requests such as *"I'm at Hauz Khas, need to reach the airport by 9 avoiding crowds"*.
 
+**Live demo:**  https://delhi-metro-planner-2tp5.onrender.com
+
 ![Web page](docs/web_ui.png)
 
 Open the web page at `http://localhost:8080` after starting the app (or at your Render URL once deployed).
