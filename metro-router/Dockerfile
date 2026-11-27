@@ -1,10 +1,11 @@
-# ---- build stage: compile + run tests with Maven ----
+# ---- build stage: compile with Maven ----
 FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
-COPY pom.xml .
-RUN mvn -q -B dependency:go-offline
+# settings.xml points Maven at Google's mirror of Maven Central (avoids rate limits on shared build servers)
+COPY settings.xml pom.xml ./
+RUN mvn -q -B -s settings.xml dependency:go-offline
 COPY src ./src
-RUN mvn -q -B package -DskipTests
+RUN mvn -q -B -s settings.xml package -DskipTests
 
 # ---- runtime stage: small JRE image with just the jar ----
 FROM eclipse-temurin:21-jre
