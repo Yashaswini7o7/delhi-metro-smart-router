@@ -98,4 +98,25 @@ class RouteFinderTest {
         assertThrows(IllegalArgumentException.class,
                 () -> realFinder.find("SAKET", "SAKET", RouteMode.FASTEST, Map.of()));
     }
+
+    @Test
+    void benchmarkRouteQueries() {
+        List<String> ids = REAL.stations().stream().map(Station::id).toList();
+        // warm-up so the JVM has compiled the code before timing
+        for (int i = 0; i < 2_000; i++) {
+            realFinder.find(ids.get(i % ids.size()), ids.get((i * 7 + 3) % ids.size()) , RouteMode.FASTEST, Map.of());
+        }
+        int n = 0;
+        long start = System.nanoTime();
+        for (int i = 0; i < ids.size(); i++) {
+            for (int j = 0; j < ids.size(); j += 5) {
+                if (i != j) {
+                    realFinder.find(ids.get(i), ids.get(j), RouteMode.FASTEST, Map.of());
+                    n++;
+                }
+            }
+        }
+        double avgMs = (System.nanoTime() - start) / 1e6 / n;
+        System.out.printf("%d route queries, average %.3f ms each%n", n, avgMs);
+    }
 }

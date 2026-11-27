@@ -1,0 +1,373 @@
+{
+  "summary": {
+    "n": 25,
+    "from_accuracy": 0.88,
+    "to_accuracy": 0.88,
+    "mode_accuracy": 0.84,
+    "full_match_accuracy": 0.84,
+    "latency_ms_p50": 15.933899994706735,
+    "latency_ms_max": 681.1902000044938,
+    "parsed_by": [
+      "rules"
+    ]
+  },
+  "rows": [
+    {
+      "query": "from Saket to Kashmere Gate",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Saket",
+        "to": "Kashmere Gate",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "I'm at Hauz Khas, need to reach the airport by 9 avoiding crowds",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Hauz Khas",
+        "to": "IGI Airport",
+        "mode": "LEAST_CROWDED",
+        "travelTime": "2026-11-28T09:00",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "Rajiv Chowk to Noida Sector 18 with fewest changes",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Rajiv Chowk",
+        "to": "Noida Sector 18",
+        "mode": "FEWEST_INTERCHANGES",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "from dwarka to cp tomorrow at 8:30 am",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Dwarka",
+        "to": "Rajiv Chowk",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-29T08:30",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "route Lajpat Nagar -> INA cheapest",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Lajpat Nagar",
+        "to": "Dilli Haat INA",
+        "mode": "SHORTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "how do i get from north campus to nehru place",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Vishwavidyalaya",
+        "to": "Nehru Place",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "quickest way from Janakpuri West to Botanical Garden",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Janakpuri West",
+        "to": "Botanical Garden",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "Need to go to New Delhi railway station from Malviya Nagar, less crowded please",
+      "parsed_by": null,
+      "from_ok": false,
+      "to_ok": false,
+      "mode_ok": false,
+      "got": {},
+      "all_ok": false
+    },
+    {
+      "query": "from hauz khaas to green park",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Hauz Khas",
+        "to": "Green Park",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "Karol Bagh to Chandni Chowk at 6 pm",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Karol Bagh",
+        "to": "Chandni Chowk",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T18:00",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "I am at IIT Delhi and want to go to Saket without changing lines",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": false,
+      "got": {
+        "from": "IIT Delhi",
+        "to": "Saket",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": false
+    },
+    {
+      "query": "Cyber City to Rajiv Chowk in the morning rush, want a seat",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Sikanderpur",
+        "to": "Rajiv Chowk",
+        "mode": "LEAST_CROWDED",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "from red fort to india gate area (central secretariat)",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Lal Qila",
+        "to": "Central Secretariat",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "Mayur Vihar Phase 1 to Sarojini Nagar for shopping on Saturday",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Mayur Vihar Phase-1",
+        "to": "Sarojini Nagar",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "shortest route from Tilak Nagar to Mandi House",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Tilak Nagar",
+        "to": "Mandi House",
+        "mode": "SHORTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "going from Kalkaji to Jama Masjid",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Kalkaji Mandir",
+        "to": "Jama Masjid",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "Badarpur Border to ITO with minimum interchanges",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Badarpur Border",
+        "to": "ITO",
+        "mode": "FEWEST_INTERCHANGES",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "airport to connaught place",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "IGI Airport",
+        "to": "Rajiv Chowk",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "Pls help - Akshardham se Rajouri Garden jaana hai",
+      "parsed_by": null,
+      "from_ok": false,
+      "to_ok": false,
+      "mode_ok": false,
+      "got": {},
+      "all_ok": false
+    },
+    {
+      "query": "from T1 to Hauz Khas",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Terminal 1 IGI Airport",
+        "to": "Hauz Khas",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "Okhla Bird Sanctuary to Noida Sector 15 avoid the rush",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Okhla Bird Sanctuary",
+        "to": "Noida Sector 15",
+        "mode": "LEAST_CROWDED",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "MG Road Gurgaon to AIIMS by 10",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "MG Road",
+        "to": "AIIMS",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T10:00",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "need to reach Kashmere Gate ISBT from Welcome",
+      "parsed_by": null,
+      "from_ok": false,
+      "to_ok": false,
+      "mode_ok": false,
+      "got": {},
+      "all_ok": false
+    },
+    {
+      "query": "Dwarka Sector 21 to Jasola Apollo, cheapest option",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Dwarka Sector 21",
+        "to": "Jasola Apollo",
+        "mode": "SHORTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    },
+    {
+      "query": "from south campus to khan market tonight",
+      "parsed_by": "rules",
+      "from_ok": true,
+      "to_ok": true,
+      "mode_ok": true,
+      "got": {
+        "from": "Durgabai Deshmukh South Campus",
+        "to": "Khan Market",
+        "mode": "FASTEST",
+        "travelTime": "2026-11-28T03:52",
+        "parsedBy": "rules"
+      },
+      "all_ok": true
+    }
+  ]
+}
